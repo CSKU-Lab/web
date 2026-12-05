@@ -1,3 +1,10 @@
+# [0.76.0](https://github.com/CSKU-Lab/web/compare/v0.75.3...v0.76.0) (2026-12-05)
+
+
+### Features
+
+* **home:** group my courses by semester with a semester filter ([16af9f9](https://github.com/CSKU-Lab/web/commit/16af9f9b593fb60a2f5d526b0793778b381a8e3f))
+
 ## [0.75.3](https://github.com/CSKU-Lab/web/compare/v0.75.2...v0.75.3) (2026-12-05)
 
 
