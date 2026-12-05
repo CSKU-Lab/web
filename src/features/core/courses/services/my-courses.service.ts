@@ -1,8 +1,10 @@
 import { BaseService } from "~/services/base.service";
 import type { PaginationRequestParams } from "~/types/pagination";
-import type { MyCourse } from "~/types/core-course";
+import type { MyCourse, MySemester } from "~/types/core-course";
 
-export type GetMyCoursesPaginationParams = PaginationRequestParams<MyCourse>;
+export type GetMyCoursesPaginationParams = PaginationRequestParams<MyCourse> & {
+  semester_id?: string;
+};
 
 class MyCoursesService extends BaseService {
   constructor() {
@@ -11,6 +13,13 @@ class MyCoursesService extends BaseService {
 
   async getMyCourses(params: GetMyCoursesPaginationParams) {
     return this._getPagination<MyCourse>(params, `/`);
+  }
+
+  async getMySemesters() {
+    const res = await this.api.get<{ data: MySemester[] }>(
+      `${this._baseURL}/semesters`,
+    );
+    return res.data.data;
   }
 }
 

@@ -219,6 +219,7 @@ export const queryKeys = {
         ...queryKeys.core.myCourses.all,
         params,
       ],
+      semesters: ["myCourses", "semesters"],
     },
     courses: {
       all: ["courses"],

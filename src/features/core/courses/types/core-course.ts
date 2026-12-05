@@ -6,8 +6,16 @@ export interface Course {
 }
 
 export interface MyCourseSemester {
+  id: string;
   name: string;
   type: string;
+}
+
+export interface MySemester {
+  id: string;
+  name: string;
+  type: string;
+  started_date: string;
 }
 
 export interface MyCourse {

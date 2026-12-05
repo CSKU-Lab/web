@@ -3,7 +3,7 @@
 import Link from "next/link";
 import useMyCourseInfPagination from "~/features/core/home/hooks/useMyCourseInfPagination";
 import useOnElementAppear from "~/hooks/useOnElementAppear";
-import { Fragment } from "react/jsx-runtime";
+import { useMemo } from "react";
 import NoDataAvailable from "~/components/commons/NoDataAvailable";
 import ErrorFallback from "~/components/commons/Error/ErrorFallback";
 import Error from "~/components/commons/Error";
@@ -15,6 +15,7 @@ import { Button } from "~/components/ui/button";
 
 interface Props {
   search: string;
+  semesterId?: string;
 }
 
 const renderCreators = (creators: Creator[]) => {
@@ -41,7 +42,7 @@ const renderCreators = (creators: Creator[]) => {
 };
 
 const CourseCardItem = ({ course }: { course: MyCourse }) => {
-  const { id, name, banner, visibility, instructors, section_name, semester } = course;
+  const { id, name, banner, visibility, instructors, section_name } = course;
   const isPrivate = visibility === "private";
 
   return (
@@ -86,12 +87,6 @@ const CourseCardItem = ({ course }: { course: MyCourse }) => {
           </div>
         )}
 
-        {/* Semester type tag — top right */}
-        {semester && (
-          <span className="absolute top-2 right-2 text-[10px] font-semibold uppercase tracking-wider text-white/90 bg-black/35 backdrop-blur-sm px-2 py-0.5 rounded-full">
-            {semester.name} · {semester.type}
-          </span>
-        )}
       </div>
 
       {/* Content */}
@@ -137,7 +132,41 @@ const CourseCardSkeleton = () => (
   </div>
 );
 
-const CourseList = ({ search }: Props) => {
+interface CourseGroup {
+  key: string;
+  title: string;
+  courses: MyCourse[];
+}
+
+const OTHER_COURSES_KEY = "other";
+
+// The API returns courses sorted by semester (newest first, courses without a
+// semester last), so each semester's courses arrive contiguously, possibly
+// spread over several pages. Grouping consecutive items keeps that order.
+const groupBySemester = (courses: MyCourse[]): CourseGroup[] => {
+  const groups: CourseGroup[] = [];
+  for (const course of courses) {
+    const key = course.semester?.id ?? OTHER_COURSES_KEY;
+    const last = groups[groups.length - 1];
+    if (last?.key === key) {
+      last.courses.push(course);
+      continue;
+    }
+    groups.push({
+      key,
+      title: course.semester
+        ? `${course.semester.name} · ${course.semester.type}`
+        : "Other courses",
+      courses: [course],
+    });
+  }
+  return groups;
+};
+
+const COURSE_GRID_CLASS =
+  "grid grid-cols-1 @lg:grid-cols-2 @2xl:grid-cols-3 @4xl:grid-cols-4 @6xl:grid-cols-5 gap-4 auto-rows-max";
+
+const CourseList = ({ search, semesterId }: Props) => {
   const {
     data: coursePagination,
     fetchNextPage,
@@ -148,11 +177,21 @@ const CourseList = ({ search }: Props) => {
   } = useMyCourseInfPagination({
     page_size: 12,
     search,
+    sort_by: "semester",
+    sort_order: "desc",
+    semester_id: semesterId,
   });
 
   const isNoData =
     coursePagination.pages.every((page) => page.data.length === 0) &&
     !isFetching;
+
+  const groups = useMemo(
+    () => groupBySemester(coursePagination.pages.flatMap((page) => page.data)),
+    [coursePagination.pages],
+  );
+  // Headers only help when at least one course belongs to a semester.
+  const showHeaders = groups.some((group) => group.key !== OTHER_COURSES_KEY);
 
   const bottomDivRef = useOnElementAppear({
     onAppear: () => fetchNextPage(),
@@ -185,13 +224,20 @@ const CourseList = ({ search }: Props) => {
         <NoDataAvailable />
       ) : (
         <>
-          <div className="grid grid-cols-1 @lg:grid-cols-2 @2xl:grid-cols-3 @4xl:grid-cols-4 @6xl:grid-cols-5 gap-4 auto-rows-max">
-            {coursePagination.pages.map((page, pageIndex) => (
-              <Fragment key={pageIndex}>
-                {page.data.map((course) => (
-                  <CourseCardItem key={course.id} course={course} />
-                ))}
-              </Fragment>
+          <div className="flex flex-col gap-8">
+            {groups.map((group) => (
+              <section key={group.key} className="space-y-3">
+                {showHeaders && (
+                  <h5 className="text-sm font-semibold uppercase tracking-wider text-(--gray-11) border-b border-(--gray-5) pb-2">
+                    {group.title}
+                  </h5>
+                )}
+                <div className={COURSE_GRID_CLASS}>
+                  {group.courses.map((course) => (
+                    <CourseCardItem key={course.id} course={course} />
+                  ))}
+                </div>
+              </section>
             ))}
           </div>
           <div ref={bottomDivRef} className="h-20" />
