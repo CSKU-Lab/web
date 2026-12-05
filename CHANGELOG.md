@@ -1,3 +1,10 @@
+## [0.75.3](https://github.com/CSKU-Lab/web/compare/v0.75.2...v0.75.3) (2026-12-05)
+
+
+### Bug Fixes
+
+* **cms:** show input embed answer for the reviewed section ([#25](https://github.com/CSKU-Lab/web/issues/25)) ([d6d17d0](https://github.com/CSKU-Lab/web/commit/d6d17d08536ef495562707d45a09e91613c43dd6))
+
 ## [0.75.2](https://github.com/CSKU-Lab/web/compare/v0.75.1...v0.75.2) (2026-10-27)
 
 
