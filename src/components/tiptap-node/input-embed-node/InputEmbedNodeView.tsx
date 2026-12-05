@@ -55,6 +55,7 @@ export function InputEmbedNodeView({
             inputType={inputType}
             score={score}
             studentID={review.studentID}
+            sectionID={params.sectionID as string}
           />
         </NodeViewWrapper>
       );

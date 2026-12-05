@@ -21,6 +21,7 @@ interface Props {
   inputType?: InputEmbedType;
   score: number;
   studentID: string;
+  sectionID: string;
 }
 
 /**
@@ -38,6 +39,7 @@ export function ReviewInputEmbed({
   inputType = "text",
   score,
   studentID,
+  sectionID,
 }: Props) {
   const queryClient = useQueryClient();
   const queryKey = ["cms-input-submissions", courseID, documentMaterialID];
@@ -49,10 +51,15 @@ export function ReviewInputEmbed({
     enabled: !!courseID && !!documentMaterialID,
   });
 
-  // Latest submitted value for this node by the selected student.
-  const result = data
-    ?.filter((s) => s.user_id === studentID && s.node_id === nodeID)
-    .at(-1);
+  // Latest submitted value for this node by the selected student in the
+  // section under review (a student may answer the same material in several
+  // sections, and the API returns one latest row per section).
+  const result = data?.find(
+    (s) =>
+      s.user_id === studentID &&
+      s.section_id === sectionID &&
+      s.node_id === nodeID,
+  );
 
   const isManual = mode === "manual";
 

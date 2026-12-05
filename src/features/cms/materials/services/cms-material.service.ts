@@ -21,6 +21,7 @@ export type GetMaterialPaginationParams = PaginationRequestParams<CMSMaterial>;
 export interface CMSInputSubmission {
   id: string;
   user_id: string;
+  section_id: string;
   node_id: string;
   value: string;
   passed: boolean;
