@@ -1,3 +1,10 @@
+# [0.77.0](https://github.com/CSKU-Lab/web/compare/v0.76.0...v0.77.0) (2026-12-10)
+
+
+### Features
+
+* **input-embed:** add submit cooldown like code material embed ([5c4e094](https://github.com/CSKU-Lab/web/commit/5c4e094f4b2f52ae0099f2e1863bce7defdecc11))
+
 # [0.76.0](https://github.com/CSKU-Lab/web/compare/v0.75.3...v0.76.0) (2026-12-05)
 
 
