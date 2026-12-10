@@ -5,11 +5,12 @@ import type { KeyboardEvent } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useParams } from "next/navigation";
 import { toast } from "sonner";
-import { Loader2, CheckCircle2, XCircle, Clock } from "lucide-react";
+import { Loader2, CheckCircle2, XCircle, Clock, Timer } from "lucide-react";
 import { Input } from "~/components/ui/input";
 import { Button } from "~/components/ui/button";
 import { firePassConfetti } from "~/lib/confetti";
 import { fireFailGlitch } from "~/lib/glitch";
+import { useSubmitCooldown } from "~/hooks/useSubmitCooldown";
 import { inputEmbedService } from "~/services/input-embed.service";
 import type {
   InputEmbedMode,
@@ -45,6 +46,7 @@ export function InlineInputEditor({
   const [status, setStatus] = useState<SubmissionStatus>("idle");
   const [score, setScore] = useState<number | null>(null);
   const isManual = mode === "manual";
+  const cooldown = useSubmitCooldown();
 
   // The page route is the parent DOCUMENT material; its query drives the
   // document-level status pill, which aggregates these embeds server-side.
@@ -135,10 +137,13 @@ export function InlineInputEditor({
 
   const handleSubmit = () => {
 	if (isReadonly) return;
+    // Also guards the Enter-key path, which bypasses the disabled button.
+    if (cooldown.isCoolingDown || submitMutation.isPending) return;
     if (!value.trim()) {
       toast.error("Please enter an answer");
       return;
     }
+    cooldown.start();
     submitMutation.mutate();
   };
 
@@ -215,14 +220,34 @@ export function InlineInputEditor({
           type="button"
           size="sm"
           onClick={handleSubmit}
-          disabled={submitMutation.isPending || status === "grading"}
-          className="h-7"
+          disabled={
+            submitMutation.isPending ||
+            status === "grading" ||
+            cooldown.isCoolingDown
+          }
+          className="relative h-7 overflow-hidden"
         >
-          {submitMutation.isPending || status === "grading" ? (
-            <Loader2 className="h-3.5 w-3.5 animate-spin" />
-          ) : (
-            "Submit"
+          {cooldown.isCoolingDown && (
+            <span
+              aria-hidden
+              className="absolute inset-0 origin-left bg-(--gray-5) transition-none"
+              style={{
+                transform: `scaleX(${Math.max(0, 1 - cooldown.progress)})`,
+              }}
+            />
           )}
+          <span className="relative flex items-center">
+            {submitMutation.isPending || status === "grading" ? (
+              <Loader2 className="h-3.5 w-3.5 animate-spin" />
+            ) : cooldown.isCoolingDown ? (
+              <>
+                <Timer className="mr-1 h-3 w-3" />
+                {cooldown.remainingSeconds}s
+              </>
+            ) : (
+              "Submit"
+            )}
+          </span>
         </Button>
       )}
       {renderStatus()}
