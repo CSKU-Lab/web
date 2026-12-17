@@ -211,11 +211,13 @@ const Playground = forwardRef<PlaygroundHandle, Props>(function Playground(
         <h4 className="text-xs text-(--gray-11)">Playground</h4>
         {result !== null && !isRunning && (
           <div className="flex items-center gap-3">
-            <span
-              className={`inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-medium ${statusInfo?.className}`}
-            >
-              {statusInfo?.label}
-            </span>
+            {result.status !== "STATUS_RUN_PASSED" && (
+              <span
+                className={`inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-medium ${statusInfo?.className}`}
+              >
+                {statusInfo?.label}
+              </span>
+            )}
             <div className="flex items-center gap-1">
               <Clock size="1rem" />
               <span className="text-xs">{result?.wall_time ?? 0} s</span>
