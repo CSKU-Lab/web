@@ -1,3 +1,11 @@
+# [0.78.0](https://github.com/CSKU-Lab/web/compare/v0.77.0...v0.78.0) (2026-12-17)
+
+
+### Features
+
+* **editor:** add Rust language support ([6f8e298](https://github.com/CSKU-Lab/web/commit/6f8e2984322a742c0813796fe7a8aaf30a133950))
+* **playground:** only show run status badge on errors ([d32ce57](https://github.com/CSKU-Lab/web/commit/d32ce5793190543c57a854858eb8e561269e228f))
+
 # [0.77.0](https://github.com/CSKU-Lab/web/compare/v0.76.0...v0.77.0) (2026-12-10)
 
 
