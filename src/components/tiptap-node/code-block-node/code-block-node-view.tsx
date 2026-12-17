@@ -23,6 +23,7 @@ export const CODE_BLOCK_LANGUAGES = [
   { label: "C++", value: "cpp" },
   { label: "Python", value: "python" },
   { label: "JavaScript", value: "javascript" },
+  { label: "Rust", value: "rust" },
   { label: "Mermaid", value: "mermaid" },
 ] as const
 
@@ -32,6 +33,7 @@ const LANGUAGE_ALIASES: Record<string, string> = {
   py: "python",
   js: "javascript",
   "c++": "cpp",
+  rs: "rust",
 }
 
 export function CodeBlockNodeView({

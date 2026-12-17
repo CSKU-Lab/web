@@ -3,6 +3,7 @@ import { go } from "@codemirror/lang-go";
 import { cpp } from "@codemirror/lang-cpp";
 import { java } from "@codemirror/lang-java";
 import { javascript } from "@codemirror/lang-javascript";
+import { rust } from "@codemirror/lang-rust";
 import { LanguageSupport, StreamLanguage } from "@codemirror/language";
 import { shell } from "@codemirror/legacy-modes/mode/shell";
 
@@ -28,6 +29,9 @@ export const getLangFromExtension = (ext: string): LanguageSupport | null => {
     case "ts":
     case "tsx":
       return javascript({ typescript: true });
+    case "rs":
+    case "rust":
+      return rust();
     case "sh":
     case "bash":
       return shellLanguage();
